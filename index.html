@@ -123,6 +123,22 @@
   #snake{position:absolute;top:0;left:0;animation:slither 14s linear infinite}
   @keyframes slither{from{transform:translateX(-220px)}to{transform:translateX(100vw)}}
   .pulse{filter:drop-shadow(0 0 6px rgba(54,245,160,.8))}
+
+  /* medusa */
+  #medusa{position:absolute;top:-26px;right:-16px;width:300px;height:300px;z-index:0;pointer-events:none;
+    filter:drop-shadow(0 0 26px rgba(54,245,160,.22))}
+  #medusa .face{fill:rgba(53,208,255,.04);stroke:var(--cyan)}
+  #medusa .feat{stroke:var(--violet);opacity:.7}
+  .eye{transform-box:fill-box;transform-origin:center;animation:gaze 3.4s ease-in-out infinite}
+  @keyframes gaze{0%,68%,100%{transform:scale(1);filter:drop-shadow(0 0 5px rgba(54,245,160,.7))}
+    82%{transform:scale(1.55);filter:drop-shadow(0 0 16px rgba(234,255,245,1))}}
+  .beam{opacity:0;stroke:var(--green);animation:beam 3.4s ease-in-out infinite}
+  @keyframes beam{0%,76%,100%{opacity:0}83%{opacity:.55}}
+  .hair{fill:none;stroke-linecap:round}
+  .medcap{font-family:var(--mono);font-size:12.5px;color:var(--violet);margin-top:20px}
+  .medcap b{color:var(--green)}
+  @media(max-width:880px){#medusa{opacity:.16;top:120px}}
+  @media(max-width:560px){#medusa{display:none}}
   @media(max-width:640px){.term pre{font-size:12px}}
 </style>
 </head>
@@ -137,7 +153,16 @@
   </span>
 </div></nav>
 
-<header><div class="wrap">
+<header><div class="wrap" style="position:relative">
+  <svg id="medusa" viewBox="0 0 300 300" aria-hidden="true">
+    <g id="hair-layer"></g>
+    <line class="beam" x1="120" y1="152" x2="12" y2="118" stroke-width="2"/>
+    <line class="beam" x1="120" y1="152" x2="12" y2="186" stroke-width="2"/>
+    <ellipse class="face" cx="150" cy="165" rx="60" ry="72" stroke-width="2"/>
+    <path class="feat" d="M150 158 l0 26 M135 200 q15 13 30 0" fill="none" stroke-width="2"/>
+    <g class="eye"><ellipse cx="128" cy="152" rx="12" ry="7.5" fill="#04060a" stroke="#35d0ff" stroke-width="1.5"/><circle cx="128" cy="152" r="5" fill="#36f5a0"/></g>
+    <g class="eye"><ellipse cx="172" cy="152" rx="12" ry="7.5" fill="#04060a" stroke="#35d0ff" stroke-width="1.5"/><circle cx="172" cy="152" r="5" fill="#36f5a0"/></g>
+  </svg>
   <div class="eyebrow">AI-security · OWASP LLM &amp; Agentic</div>
   <h1>Guards for a<br><span class="glow">Claude-backed app.</span></h1>
   <p class="tag">Catches prompt injection on the way in, system-prompt leaks and data exfil on the way out — and bounds the blast radius of your tools and RAG. Stdlib-only core. No magic, just screens that fail closed.</p>
@@ -152,6 +177,7 @@
     <a class="btn" href="#proof">▶ Watch it block a leak</a>
     <a class="btn" href="https://github.com/gabik6836/llm-defense-site">★ GitHub</a>
   </div>
+  <p class="medcap">🐍 <b>Medusa mode</b> — one look from the output screen and the leak turns to stone.</p>
 </div></header>
 
 <div class="snake-band" aria-hidden="true">
@@ -311,6 +337,37 @@ document.querySelectorAll("code.python").forEach(el=>{
   h=h.replace(/\u0000(\d+)\u0000/g,(_,i)=>store[i]);   // restore
   el.innerHTML=h;
 });
+
+/* ---- medusa snake-hair (generated, each snake writhes on its own clock) ---- */
+(function(){
+  const med=document.getElementById("hair-layer");if(!med)return;
+  const NS="http://www.w3.org/2000/svg",cx=150,cy=162,N=11,cols=["#36f5a0","#35d0ff","#9a7bff"];
+  for(let i=0;i<N;i++){
+    const a=(-168+i*(156/(N-1)))*Math.PI/180;
+    const sx=cx+Math.cos(a)*60, sy=cy+Math.sin(a)*70;
+    const len=64+Math.random()*46, steps=4, seg=len/steps;
+    const dx=Math.cos(a), dy=Math.sin(a), nx2=Math.cos(a+Math.PI/2), ny2=Math.sin(a+Math.PI/2);
+    let d="M"+sx.toFixed(1)+" "+sy.toFixed(1), px=sx, py=sy;
+    for(let s=1;s<=steps;s++){
+      const wob=(s%2?1:-1)*(9+Math.random()*9);
+      const nx=sx+dx*seg*s+nx2*wob, ny=sy+dy*seg*s+ny2*wob;
+      const mx=(px+nx)/2+nx2*wob*0.7, my=(py+ny)/2+ny2*wob*0.7;
+      d+=" Q"+mx.toFixed(1)+" "+my.toFixed(1)+" "+nx.toFixed(1)+" "+ny.toFixed(1); px=nx; py=ny;
+    }
+    const col=cols[i%3], dur=(2.1+Math.random()*1.7).toFixed(2), del=(Math.random()*2).toFixed(2);
+    const piv=sx.toFixed(1)+" "+sy.toFixed(1);
+    const mkSway=()=>{const at=document.createElementNS(NS,"animateTransform");
+      at.setAttribute("attributeName","transform");at.setAttribute("type","rotate");
+      at.setAttribute("dur",dur+"s");at.setAttribute("repeatCount","indefinite");at.setAttribute("begin","-"+del+"s");
+      at.setAttribute("values","-7 "+piv+"; 7 "+piv+"; -7 "+piv);return at;};
+    const p=document.createElementNS(NS,"path");
+    p.setAttribute("d",d);p.setAttribute("class","hair pulse");p.setAttribute("stroke",col);
+    p.setAttribute("stroke-width",(4+(i%2)).toString());p.appendChild(mkSway());med.appendChild(p);
+    const h=document.createElementNS(NS,"circle");
+    h.setAttribute("cx",px.toFixed(1));h.setAttribute("cy",py.toFixed(1));h.setAttribute("r","3.6");
+    h.setAttribute("fill",col);h.setAttribute("class","pulse");h.appendChild(mkSway());med.appendChild(h);
+  }
+})();
 
 /* ---- copy buttons ---- */
 document.querySelectorAll(".copy").forEach(b=>{
